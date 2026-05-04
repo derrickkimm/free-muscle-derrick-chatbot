@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free Muscle Derrick Chat Bot</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="brand"><span>MD</span> Muscle Derrick</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#chat">Try Demo</a>
+        <a href="#bmi">BMI</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <p class="eyebrow">
+          Portfolio Project • Python Flask • Fitness Assistant
+        </p>
+        <h1>Train Smarter.<br /><span>Chat Stronger.</span></h1>
+        <p class="hero-text">
+          A workout-themed fitness chatbot that answers common training
+          questions, recommends fitness tips, and calculates BMI with a clean
+          web interface.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#chat">Start Chatting</a>
+          <a class="btn secondary" href="#features">View Features</a>
+        </div>
+        <div class="stats">
+          <div><strong>3</strong><span>Core Tools</span></div>
+          <div><strong>24/7</strong><span>Demo Chat</span></div>
+          <div><strong>100%</strong><span>Beginner Friendly</span></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="pulse-dot"></div>
+        <p>Live Assistant Preview</p>
+        <h3>Ask me about:</h3>
+        <ul>
+          <li>Beginner workout routines</li>
+          <li>Weight loss and muscle gain</li>
+          <li>Protein, cardio, recovery, motivation</li>
+          <li>BMI and fitness goal planning</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="features" class="features-section">
+      <p class="section-label">Built for fitness beginners</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <span>🏋️</span>
+          <h3>Workout Advice</h3>
+          <p>
+            Answers questions about routines, cardio, muscle gain, recovery, and
+            training consistency.
+          </p>
+        </div>
+        <div class="feature-card">
+          <span>🥗</span>
+          <h3>Diet Guidance</h3>
+          <p>
+            Suggests beginner-friendly meal ideas and protein-focused nutrition
+            tips.
+          </p>
+        </div>
+        <div class="feature-card">
+          <span>📊</span>
+          <h3>BMI Calculator</h3>
+          <p>
+            Calculates BMI and gives simple wellness advice based on the result.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <main class="app-layout">
+      <section id="chat" class="chat-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">AI-style chatbot</p>
+            <h2>Muscle Derrick Assistant</h2>
+          </div>
+          <span class="status">Online</span>
+        </div>
+
+        <div class="quick-buttons">
+          <button onclick="quickAsk('초보자 운동 루틴 추천해줘')">
+            Workout Routine
+          </button>
+          <button onclick="quickAsk('다이어트 방법 알려줘')">
+            Weight Loss
+          </button>
+          <button onclick="quickAsk('단백질 음식 추천해줘')">Protein</button>
+          <button onclick="quickAsk('복근 만드는 법 알려줘')">Abs</button>
+        </div>
+
+        <div id="chatBox" class="chat-box">
+          <div class="message bot-message">
+            안녕하세요! 저는 Muscle Derrick 챗봇입니다. 운동, 식단, BMI,
+            다이어트, 근육증가에 대해 물어보세요.
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <input
+            id="userInput"
+            type="text"
+            placeholder="Ask about workouts, diet, BMI..."
+          />
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </section>
+
+      <aside id="bmi" class="bmi-panel">
+        <p class="section-label">Fitness calculator</p>
+        <h2>BMI Check</h2>
+        <p class="muted">Enter your height and weight to calculate your BMI.</p>
+        <label>Height (cm)</label>
+        <input id="height" type="number" placeholder="175" />
+        <label>Weight (kg)</label>
+        <input id="weight" type="number" placeholder="70" />
+        <button class="bmi-btn" onclick="calculateBMI()">Calculate BMI</button>
+        <div id="bmiResult" class="bmi-result">
+          Your result will appear here.
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <p>
+        © 2026 Free Muscle Derrick Chat Bot • Flask Fitness Portfolio Project
+      </p>
+    </footer>
+
+    <script>
+      const chatBox = document.getElementById("chatBox");
+      const userInput = document.getElementById("userInput");
+
+      function addMessage(text, type) {
+        const div = document.createElement("div");
+        div.className =
+          "message " + (type === "user" ? "user-message" : "bot-message");
+        div.textContent = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+        addMessage(text, "user");
+        userInput.value = "";
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        addMessage(data.reply, "bot");
+      }
+
+      function quickAsk(question) {
+        userInput.value = question;
+        sendMessage();
+      }
+
+      async function calculateBMI() {
+        const height = document.getElementById("height").value;
+        const weight = document.getElementById("weight").value;
+        const result = document.getElementById("bmiResult");
+        const res = await fetch("/bmi", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ height, weight }),
+        });
+        const data = await res.json();
+        if (data.error) {
+          result.textContent = data.error;
+        } else {
+          result.innerHTML = `<strong>BMI: ${data.bmi}</strong><br>Category: ${data.category}<br>${data.advice}`;
+        }
+      }
+
+      userInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") sendMessage();
+      });
+    </script>
+  </body>
+</html>
